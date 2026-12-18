@@ -468,11 +468,13 @@ async function copyAiPrompt(){
   try{ await navigator.clipboard.writeText(txt); toast('AI prompt copied — paste it into ChatGPT / Claude / Gemini'); }
   catch(e){ toast('Clipboard blocked — select the prompt manually'); }
 }
-var DEFAULT_MODELS={gemini:'gemini-4-hydrogen', openrouter:'nvidia/nemotron-3-ultra-550b-a55b:free', cerebras:'gpt-oss-120b'};
+var DEFAULT_MODELS={gemini:'gemini-4-hydrogen', openrouter:'nvidia/nemotron-3-ultra-550b-a55b:free', cerebras:'gpt-oss-120b', openai:'gpt-4o-mini', anthropic:'claude-sonnet-4-5'};
 var MODEL_SUGGEST={
   gemini:['gemini-4-hydrogen','gemini-4-neon','gemini-3.8-flash','gemini-3.5-flash-lite'],
   openrouter:['nvidia/nemotron-3-ultra-550b-a55b:free','google/gemma-4-31b-it:free','anthropic/claude-sonnet-4.5','openai/gpt-4o-mini'],
-  cerebras:['gpt-oss-120b','qwen-3.8-27b','llama-3.3-70b']
+  cerebras:['gpt-oss-120b','qwen-3.8-27b','llama-3.3-70b'],
+  openai:['gpt-4o-mini','gpt-4o'],
+  anthropic:['claude-sonnet-4-5','claude-haiku-4-5']
 };
 var PROVIDER_LABEL={gemini:'Gemini', openrouter:'OpenRouter', cerebras:'Cerebras', openai:'OpenAI', anthropic:'Anthropic'};
 function apiSaveRaw(o){ try{ localStorage.setItem('aqbank_api', JSON.stringify(o)); }catch(e){} }
@@ -623,9 +625,13 @@ function apiPaint(){
   $('provGemini').classList.toggle('on', on==='gemini');
   $('provOpenrouter').classList.toggle('on', on==='openrouter');
   $('provCerebras').classList.toggle('on', on==='cerebras');
+  if($('provOpenai')) $('provOpenai').classList.toggle('on', on==='openai');
+  if($('provAnthropic')) $('provAnthropic').classList.toggle('on', on==='anthropic');
   $('provGeminiState').textContent = r.keys.gemini ? '\u2713 key saved' : 'no key yet';
   $('provOpenrouterState').textContent = r.keys.openrouter ? '\u2713 key saved' : 'no key yet';
   $('provCerebrasState').textContent = r.keys.cerebras ? '\u2713 key saved' : 'no key yet';
+  if($('provOpenaiState')) $('provOpenaiState').textContent = r.keys.openai ? '\u2713 key saved' : 'no key yet';
+  if($('provAnthropicState')) $('provAnthropicState').textContent = r.keys.anthropic ? '\u2713 key saved' : 'no key yet';
   $('apiProvName').textContent = providerLabel(on);
   $('apiKey').value = r.keys[on]||'';
   $('apiModel').value = r.models[on]||'';
@@ -652,6 +658,8 @@ function apiSwitch(p){
 $('provGemini').onclick=function(){ if(apiEditProvider!=='gemini') apiSwitch('gemini'); else { apiSetProvider('gemini'); apiPaint(); } };
 $('provOpenrouter').onclick=function(){ if(apiEditProvider!=='openrouter') apiSwitch('openrouter'); else { apiSetProvider('openrouter'); apiPaint(); } };
 $('provCerebras').onclick=function(){ if(apiEditProvider!=='cerebras') apiSwitch('cerebras'); else { apiSetProvider('cerebras'); apiPaint(); } };
+if($('provOpenai')) $('provOpenai').onclick=function(){ if(apiEditProvider!=='openai') apiSwitch('openai'); else { apiSetProvider('openai'); apiPaint(); } };
+if($('provAnthropic')) $('provAnthropic').onclick=function(){ if(apiEditProvider!=='anthropic') apiSwitch('anthropic'); else { apiSetProvider('anthropic'); apiPaint(); } };
 $('apiSave').onclick=function(){
   var key=$('apiKey').value.trim(), model=$('apiModel').value.trim();
   if(!key){ $('apiStatus').textContent='Paste a key first.'; return; }
@@ -1707,10 +1715,18 @@ function paintSheetProv(){
   if(g) g.classList.toggle('on', p==='gemini');
   if(o) o.classList.toggle('on', p==='openrouter');
   if(c) c.classList.toggle('on', p==='cerebras');
+  var oa=$('sheetProvOpenai'), an=$('sheetProvAnthropic');
+  if(oa) oa.classList.toggle('on', p==='openai');
+  if(an) an.classList.toggle('on', p==='anthropic');
 }
 $('sheetProvGemini').onclick=function(){ apiSetProvider('gemini'); paintSheetProv(); toast('AI provider: Gemini'); };
 $('sheetProvOpenrouter').onclick=function(){ apiSetProvider('openrouter'); paintSheetProv(); toast('AI provider: OpenRouter'); };
 $('sheetProvCerebras').onclick=function(){ apiSetProvider('cerebras'); paintSheetProv(); toast('AI provider: Cerebras'); };
+if($('sheetProvOpenai')) $('sheetProvOpenai').onclick=function(){ apiSetProvider('openai'); paintSheetProv(); toast('AI provider: OpenAI'); };
+if($('sheetProvAnthropic')) $('sheetProvAnthropic').onclick=function(){ apiSetProvider('anthropic'); paintSheetProv(); toast('AI provider: Anthropic'); };
+function paintExtraProv(){ var on=!!(store.ui && store.ui.extraProviders); document.querySelectorAll('.extraProv').forEach(function(el){ el.style.display=on?'':'none'; }); var chk=$('extraProvChk'); if(chk) chk.checked=on; }
+if($('extraProvChk')) $('extraProvChk').onchange=function(){ store.ui=store.ui||{}; store.ui.extraProviders=this.checked; save(); paintExtraProv(); toast(this.checked?'OpenAI + Anthropic shown':'OpenAI + Anthropic hidden'); };
+try{ paintExtraProv(); }catch(e){}
 $('sheetApiBtn').onclick=function(){ closeSheet(); openApiModal(); };
 try{ paintSheetProv(); }catch(e){}
 
