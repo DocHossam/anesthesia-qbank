@@ -1,6 +1,6 @@
 # Anesthesia QBank
 
-UWorld-style anesthesia question bank — 10,531 questions (6,076 MCQ + 4,329 MTF + 126 essay), v1.9.5.
+UWorld-style anesthesia question bank — 10,530 questions (6,073 MCQ + 4,331 MTF + 126 essay), v1.9.6.
 
 Live: https://dochossam.github.io/anesthesia-qbank/
 
