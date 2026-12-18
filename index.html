@@ -231,12 +231,15 @@
     <button class="btn" id="importBtn" title="Import questions (.json / .jsonl / .csv)">⬆ Import</button>
     <button class="btn" id="apiBtn" title="AI provider, key and model">⚙ AI provider</button>
     <button class="btn" id="btnReset">↺ Reset progress</button>
+    <label class="chk"><input type="checkbox" id="extraProvChk"> Show OpenAI + Anthropic</label>
   </div>
   <div class="shLabel">AI provider</div>
   <div class="shRow">
     <button class="btn provQuick" id="sheetProvGemini">Gemini</button>
     <button class="btn provQuick" id="sheetProvOpenrouter">OpenRouter</button>
     <button class="btn provQuick" id="sheetProvCerebras">Cerebras</button>
+    <button class="btn provQuick extraProv" id="sheetProvOpenai" style="display:none">OpenAI</button>
+    <button class="btn provQuick extraProv" id="sheetProvAnthropic" style="display:none">Anthropic</button>
     <button class="btn" id="sheetApiBtn">⚙ keys &amp; model</button>
     <button class="btn primary" id="sheetBulkBtn">🤖 Bulk repair</button>
   </div>
@@ -407,6 +410,8 @@
       <button class="provBtn" id="provGemini">Gemini<small id="provGeminiState"></small></button>
       <button class="provBtn" id="provOpenrouter">OpenRouter<small id="provOpenrouterState"></small></button>
       <button class="provBtn" id="provCerebras">Cerebras<small id="provCerebrasState"></small></button>
+      <button class="provBtn extraProv" id="provOpenai" style="display:none">OpenAI<small id="provOpenaiState"></small></button>
+      <button class="provBtn extraProv" id="provAnthropic" style="display:none">Anthropic<small id="provAnthropicState"></small></button>
     </div>
     <label style="font-size:13px;font-weight:700;display:block;margin-top:14px">API key for <span id="apiProvName">Gemini</span></label>
     <input type="password" id="apiKey" placeholder="paste your key" style="width:100%;margin:4px 0 10px">
@@ -521,14 +526,14 @@
 
 <script>
 "use strict";
-var APP_VERSION = '1.9.7';
+var APP_VERSION = '1.9.8';
 var DATA = null;
 (function(){
   var t=document.getElementById('toast');
   if(t){t.textContent='Loading questions…';t.classList.remove('hidden');}
-  Promise.all([fetch('data-1.txt?v=197').then(r=>r.text()),fetch('data-2.txt?v=197').then(r=>r.text())])
+  Promise.all([fetch('data-1.txt?v=198').then(r=>r.text()),fetch('data-2.txt?v=198').then(r=>r.text())])
   .then(function(p){ DATA=JSON.parse(p[0]+p[1]);
-    var sc=document.createElement('script'); sc.src='app.js?v=197';
+    var sc=document.createElement('script'); sc.src='app.js?v=198';
     sc.onload=function(){ if(t) t.classList.add('hidden'); };
     document.body.appendChild(sc);
   }).catch(function(e){ if(t) t.textContent='Failed to load questions. Check connection and reload.'; });
